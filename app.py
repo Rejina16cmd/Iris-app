@@ -1,46 +1,44 @@
 import streamlit as st
 import pandas as pd
+import joblib
+import os
 from sklearn.datasets import load_iris
 from sklearn.ensemble import RandomForestClassifier
 
-# Page Setup
 st.set_page_config(page_title="Iris Flower App", page_icon="🌸")
+
 st.title("🌸 Iris Flower App")
-st.write("Welcome! Enter the flower measurements and I will predict the flower type! ✨")
+st.write("Adjust the sliders and predict the flower species!")
 
-# Data Load
+# Load Data
 iris = load_iris()
-X = iris.data
+X = pd.DataFrame(iris.data, columns=iris.feature_names)
 y = iris.target
-model = RandomForestClassifier()
-model.fit(X, y)
 
-# Sidebar - Input
-st.sidebar.header("🌿 Enter Flower Measurements")
+# Model Loading with Joblib / Pickle
+# If model file exists, load it. Otherwise train and save it.
+MODEL_FILE = "iris_model.pkl"
 
-sepal_length = st.sidebar.slider("Sepal Length", 4.0, 8.0, 5.1)
-sepal_width = st.sidebar.slider("Sepal Width", 2.0, 4.5, 3.5)
-petal_length = st.sidebar.slider("Petal Length", 1.0, 7.0, 1.4)
-petal_width = st.sidebar.slider("Petal Width", 0.1, 2.5, 0.2)
+if os.path.exists(MODEL_FILE):
+    model = joblib.load(MODEL_FILE)
+else:
+    model = RandomForestClassifier()
+    model.fit(X, y)
+    joblib.dump(model, MODEL_FILE)
 
-st.write("### Your Inputs:")
-st.write(f"Sepal: {sepal_length} x {sepal_width} | Petal: {petal_length} x {petal_width}")
+# Sliders
+sepal_length = st.slider("Sepal Length", 4.0, 8.0, 5.1)
+sepal_width = st.slider("Sepal Width", 2.0, 4.5, 3.5)
+petal_length = st.slider("Petal Length", 1.0, 7.0, 1.4)
+petal_width = st.slider("Petal Width", 0.1, 2.5, 0.2)
 
-# Predict Button
-if st.button("🔮 Predict"):
+# Prediction
+if st.button("Predict Flower"):
+    input_data = [[sepal_length, sepal_width, petal_length, petal_width]]
+    prediction = model.predict(input_data)[0]
+    species = iris.target_names[prediction]
+    st.success(f"This is a {species.capitalize()} Flower!")
     st.balloons()
-    prediction = model.predict([[sepal_length, sepal_width, petal_length, petal_width]])
-    flower = iris.target_names[prediction[0]]
-    
-    if flower == "setosa":
-        st.success("🌸 This is a **Setosa** Flower!")
-        st.write("A small and cute flower! Usually Pink / White in colour!")
-    elif flower == "versicolor":
-        st.success("🌷 This is a **Versicolor** Flower!")
-        st.write("A beautiful purple colour flower!")
-    else:
-        st.success("🌺 This is a **Virginica** Flower!")
-        st.write("A big royal flower! Looks amazing!")
 
-st.markdown("---")
-st.write("Made with ❤️")
+st.write("---")
+st.write("Built with Streamlit, Scikit-Learn and Joblib")
