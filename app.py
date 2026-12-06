@@ -1,30 +1,13 @@
 import streamlit as st
-import pandas as pd
 import joblib
-import os
-from sklearn.datasets import load_iris
-from sklearn.ensemble import RandomForestClassifier
 
+# Page setup
 st.set_page_config(page_title="Iris Flower App", page_icon="🌸")
+st.title("🌸 Iris Flower Prediction App")
+st.write("Sliders ah move panni, indha poo edha poo nu paaru!")
 
-st.title("🌸 Iris Flower App")
-st.write("Adjust the sliders and predict the flower species!")
-
-# Load Data
-iris = load_iris()
-X = pd.DataFrame(iris.data, columns=iris.feature_names)
-y = iris.target
-
-# Model Loading with Joblib / Pickle
-# If model file exists, load it. Otherwise train and save it.
-MODEL_FILE = "iris_model.pkl"
-
-if os.path.exists(MODEL_FILE):
-    model = joblib.load(MODEL_FILE)
-else:
-    model = RandomForestClassifier()
-    model.fit(X, y)
-    joblib.dump(model, MODEL_FILE)
+# Model load
+model = joblib.load("iris_model.pkl")
 
 # Sliders
 sepal_length = st.slider("Sepal Length", 4.0, 8.0, 5.1)
@@ -32,13 +15,29 @@ sepal_width = st.slider("Sepal Width", 2.0, 4.5, 3.5)
 petal_length = st.slider("Petal Length", 1.0, 7.0, 1.4)
 petal_width = st.slider("Petal Width", 0.1, 2.5, 0.2)
 
-# Prediction
-if st.button("Predict Flower"):
-    input_data = [[sepal_length, sepal_width, petal_length, petal_width]]
-    prediction = model.predict(input_data)[0]
-    species = iris.target_names[prediction]
-    st.success(f"This is a {species.capitalize()} Flower!")
-    st.balloons()
+# Predict Button
+if st.button("Predict - Enna Poo? 🌸"):
+    prediction = model.predict([[sepal_length, sepal_width, petal_length, petal_width]])[0]
 
-st.write("---")
-st.write("Built with Streamlit, Scikit-Learn and Joblib")
+    # Number ah irundha name ah maathu
+    if prediction == 0 or prediction == "setosa":
+        flower_name = "Setosa"
+        emoji = "🌸"
+        image = "https://upload.wikimedia.org/wikipedia/commons/5/56/Iris_setosa.jpg"
+        desc = "Chinna poo, Purple / Blue colour la irukum."
+    elif prediction == 1 or prediction == "versicolor":
+        flower_name = "Versicolor"
+        emoji = "🌺"
+        image = "https://upload.wikimedia.org/wikipedia/commons/4/41/Iris_versicolor.jpg"
+        desc = "Medium size poo, Blue / Purple colour la irukum."
+    else:
+        flower_name = "Virginica"
+        emoji = "🌷"
+        image = "https://upload.wikimedia.org/wikipedia/commons/9/9f/Iris_virginica.jpg"
+        desc = "Periya poo, Dark Purple colour la irukum."
+
+    # Result kaatu
+    st.success(f"Idhu **{flower_name}** Poo {emoji}")
+    st.write(desc)
+    st.image(image, caption=f"{flower_name} Flower {emoji}", width=400)
+    st.balloons()
